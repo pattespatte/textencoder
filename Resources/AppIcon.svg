@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g id="Background">
+    <rect x="0" y="0" width="1024" height="1024" rx="204.8" fill="#1480FF"/>
+  </g>
+  <g id="Fold">
+    <path d="M798.72,0 L1024,0 L1024,225.28 Z" fill="#FFFFFF" opacity="0.18"/>
+  </g>
+  <g id="Letter T">
+    <g transform="translate(120,720) scale(0.1,-0.1)">
+      <path d="M140 3555 l0 -325 545 0 545 0 0 -1555 0 -1555 390 0 390 0 2 1553 3 1552 543 3 542 2 0 325 0 325 -1480 0 -1480 0 0 -325z" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <g id="Letter E">
+    <g transform="translate(630,720) scale(0.1,-0.1)">
+      <path d="M150 2000 l0 -1880 1245 0 1245 0 0 325 0 325 -850 0 -850 0 0 470 0 470 800 0 800 0 0 310 0 310 -800 0 -800 0 0 450 0 450 850 0 850 0 0 325 0 325 -1245 0 -1245 0 0 -1880z" fill="#FFFFFF"/>
+    </g>
+  </g>
+</svg>

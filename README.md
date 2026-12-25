@@ -28,7 +28,7 @@ repository root:
 swift build            # debug build
 swift test             # run the unit tests
 ./scripts/build.sh     # tests, release build, app bundle at dist/TextEncoder.app
-                       # (generates the app icon if missing)
+                       # (generates the app icon from Resources/AppIcon.svg if missing)
 ```
 
 The app bundle opens in Xcode as a Swift package (`File → Open` → `Package.swift`).

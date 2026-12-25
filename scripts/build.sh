@@ -23,7 +23,7 @@ cp Resources/Info.plist "$app/Contents/Info.plist"
 
 # Generate the app icon if it was not committed (binary assets stay out of the repo).
 if [[ ! -f Resources/AppIcon.icns ]]; then
-  scripts/make-icon.swift
+  scripts/make-icon-from-svg.sh
 fi
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$app/Contents/PkgInfo"
