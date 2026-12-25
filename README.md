@@ -33,6 +33,14 @@ swift test             # run the unit tests
 
 The app bundle opens in Xcode as a Swift package (`File → Open` → `Package.swift`).
 
+## Installing from GitHub Releases (no build needed)
+
+Download the latest `TextEncoder-<version>-macos.zip` from [GitHub Releases](https://github.com/pattespatte/textencoder/releases), unzip it, and drag `TextEncoder.app` into `/Applications`. Then drop files or folders onto its window or its Dock icon, or use "Open With… → TextEncoder" in Finder.
+
+The app is ad-hoc signed and not notarised (notarisation requires an Apple Developer Program membership and is intentionally out of scope for now), so macOS will show a Gatekeeper warning the first time you open a downloaded copy: right-click TextEncoder.app, choose **Open**, then click Open in the dialog. After that it launches normally like any other app.
+
+Requires macOS 14 or later.
+
 ## Installing
 
 Drag `dist/TextEncoder.app` into `/Applications`. Then drop files or folders

@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release, e.g. v1.0 (defaults to the ref being built)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          swift --version
+          xcodebuild -version
+
+      # Resources/AppIcon.icns is gitignored (binary assets stay out of the repo),
+      # so it must be regenerated on a fresh clone. make-icon.swift needs only
+      # Swift + AppKit (+ iconutil); make-icon-from-svg.sh would additionally
+      # require rsvg-convert, which GitHub runners do not have installed.
+      - name: Regenerate app icon
+        run: ICONSET="$PWD/Resources/AppIcon.iconset" swift scripts/make-icon.swift
+
+      - name: Build release app bundle
+        run: ./scripts/build.sh
+        # swift test -> swift build -c release -> strip -> ad-hoc codesign -> verify
+
+      - name: Package TextEncoder.app as a zip
+        id: package
+        run: |
+          version=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Resources/Info.plist)
+          asset="TextEncoder-${version}-macos.zip"
+          rm -f "../$asset"
+          ditto -c -k --keepParent dist/TextEncoder.app "../$asset"
+          echo "asset=${asset}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Write release notes
+        run: |
+          cat > /tmp/textencoder-release-notes.md <<'EOF'
+          # TextEncoder ${{ steps.package.outputs.version }}
+
+          Convert text files between common encodings on macOS — drag files or folders
+          onto the window or the Dock icon, preview the result, and convert. Nothing
+          is written until you press Convert.
+
+          ## Installing
+          1. Download **TextEncoder-${{ steps.package.outputs.version }}-macos.zip** from this release.
+          2. Unzip and drag **TextEncoder.app** into `/Applications`.
+          3. First launch: the app is ad-hoc signed (not notarised), so macOS blocks
+             it once. Right-click TextEncoder.app → **Open**, then click Open in the
+             dialog. After that it launches normally like any other app.
+
+          ## Requirements
+          macOS 14 or later. Built from tag ${{ steps.package.outputs.version }}.
+
+          See README.md for the full usage guide.
+          EOF
+
+      - name: Create GitHub Release
+        if: contains(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && github.event.inputs.tag != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          gh release create "$tag" \
+            --title "TextEncoder ${{ steps.package.outputs.version }}" \
+            --notes-file /tmp/textencoder-release-notes.md \
+            "TextEncoder-${{ steps.package.outputs.version }}-macos.zip"
