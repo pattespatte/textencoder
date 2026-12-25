@@ -1,0 +1,7 @@
+.build/
+dist/
+samples/
+swiftpm/
+*.icns
+scratch/
+.DS_Store

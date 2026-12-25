@@ -1,0 +1,64 @@
+# TextEncoder
+
+Convert text files between common character encodings on macOS — drag files or
+folders onto the window or the Dock icon, preview the result, and convert.
+
+## What it does
+
+TextEncoder converts any non-binary text file (`.txt`, `.md`, `.json`, …)
+between encodings such as UTF-8, UTF-8 with BOM, UTF-16 LE, UTF-16 BE,
+Windows-1252, Mac Roman, ISO 8859-1, DOS Latin-1 (CP850) and ASCII. One app that:
+
+- takes many files and folders at once (folders are walked recursively),
+- detects each file's encoding and shows a side-by-side preview before anything
+  is written,
+- converts line endings optionally (keep / Mac CR / Unix LF / Windows CRLF),
+- replaces files or keeps backups (the originals are never overwritten by
+  accident),
+- keeps the original modification date by default.
+
+Nothing on disk changes until you press Convert.
+
+## Building
+
+Requires Xcode 14 or later (tested with Xcode 27.2 on macOS 27.x). From the
+repository root:
+
+```
+swift build            # debug build
+swift test             # run the unit tests
+./scripts/build.sh     # tests, release build, app bundle at dist/TextEncoder.app
+                       # (generates the app icon if missing)
+```
+
+The app bundle opens in Xcode as a Swift package (`File → Open` → `Package.swift`).
+
+## Installing
+
+Drag `dist/TextEncoder.app` into `/Applications`. Then drop files or folders
+onto its window or its Dock icon, or use "Open With… → TextEncoder" in Finder.
+
+## Defaults you may want to change
+
+- Bundle identifier: `net.wastlund.TextEncoder` (in `Resources/Info.plist`).
+- Output mode: replace originals and keep backups (`name--backup.txt`), which
+  can be changed in the app.
+- Converted files keep their modification date by default, so sync tools that
+  rely on modification dates may not notice the change.
+
+## What is intentionally not included (yet)
+
+Command-line mode, a destination folder for copies, a Finder service, filename
+encoding conversion (`convmv`), non-Western encodings, sandboxing, notarisation
+and App Store distribution.
+
+## Verification
+
+The unit tests compare the generated encoding tables against `/usr/bin/iconv`
+byte for byte and check conversion parity for the common directions
+(UTF-8 ↔ Mac Roman, Windows-1252 ↔ UTF-8, Mac Roman ↔ UTF-8).
+
+## License
+
+[MIT](LICENSE)
+
