@@ -119,7 +119,10 @@ final class FileWriterTests: XCTestCase {
 
     func testAnUnwritableFolderLeavesTheOriginalUntouched() throws {
         try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
-        addTeardownBlock { [folder] in try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path) }
+        addTeardownBlock { [folder] in
+            guard let folder else { return }
+            try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        }
         XCTAssertThrowsError(try FileWriter.write(new, to: original, mode: .replaceWithBackup))
         XCTAssertEqual(try contents(original), old)
         XCTAssertEqual(try siblings(), ["name.txt"])

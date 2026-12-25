@@ -53,8 +53,7 @@ final class LineEndingTests: XCTestCase {
     }
 
     func testMixedLineBreaksAreAllRewritten() {
-        var mixed = Array("a".utf8) + [0x0D, 0x0A] + Array("b".utf8) + [0x0D] + Array("c".utf8) + [0x0A] + Array("d".utf8)
-        mixed += [0x0D]
+        let mixed = Array("a\r\nb\rc\nd\r".utf8)
         XCTAssertEqual(LineEnding.crlf.normalize(mixed), Array("a\r\nb\r\nc\r\nd\r\n".utf8))
         XCTAssertEqual(LineEnding.lf.normalize(mixed), Array("a\nb\nc\nd\n".utf8))
         XCTAssertEqual(LineEnding.cr.normalize(mixed), Array("a\rb\rc\rd\r".utf8))
