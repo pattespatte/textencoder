@@ -11,7 +11,7 @@ struct FileTableView: View {
             Divider()
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    ForEach(state.entries) { entry in
+                    ForEach(state.sortedEntries) { entry in
                         FileRow(entry: entry, isSelected: state.selectedURL == entry.url)
                             .contextMenu {
                                 contextMenu(for: entry)
@@ -25,15 +25,26 @@ struct FileTableView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            Text("File").frame(maxWidth: .infinity, alignment: .leading)
-            Text("Encoding").frame(width: 110, alignment: .leading)
-            Text("Target").frame(width: 90, alignment: .leading)
-            Text("Status").frame(width: 150, alignment: .leading)
-            Text("Size").frame(width: 56, alignment: .trailing)
+            Button("File\(sortIndicator(for: .file))") { state.toggleSort(on: .file) }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("Encoding\(sortIndicator(for: .encoding))") { state.toggleSort(on: .encoding) }
+                .frame(width: 110, alignment: .leading)
+            Button("Target\(sortIndicator(for: .target))") { state.toggleSort(on: .target) }
+                .frame(width: 90, alignment: .leading)
+            Button("Status\(sortIndicator(for: .status))") { state.toggleSort(on: .status) }
+                .frame(width: 150, alignment: .leading)
+            Button("Size\(sortIndicator(for: .size))") { state.toggleSort(on: .size) }
+                .frame(width: 56, alignment: .trailing)
         }
         .font(.headline)
+        .buttonStyle(.plain)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
+    }
+
+    private func sortIndicator(for column: SortColumn) -> String {
+        guard state.sortColumn == column else { return "" }
+        return state.sortOrder == .ascending ? " ▲" : " ▼"
     }
 
     @ViewBuilder

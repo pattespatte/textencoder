@@ -3,6 +3,12 @@
 Convert text files between common character encodings on macOS — drag files or
 folders onto the window or the Dock icon, preview the result, and convert.
 
+Source: <https://github.com/pattespatte/textencoder>
+
+## Screenshot
+
+![TextEncoder window with sample files dropped in](assets/example-view.webp)
+
 ## What it does
 
 TextEncoder converts any non-binary text file (`.txt`, `.md`, `.json`, …)

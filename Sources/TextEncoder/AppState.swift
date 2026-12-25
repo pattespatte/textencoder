@@ -11,6 +11,26 @@ struct FileEntry: Identifiable, Equatable {
     var id: URL { url }
 }
 
+/// Column of the file table that the rows can be sorted by.
+enum SortColumn: CaseIterable, Hashable {
+    case file, encoding, target, status, size
+
+    var label: String {
+        switch self {
+        case .file: return "File"
+        case .encoding: return "Encoding"
+        case .target: return "Target"
+        case .status: return "Status"
+        case .size: return "Size"
+        }
+    }
+}
+
+/// Sort direction applied by a column header click.
+enum SortOrder: CaseIterable, Hashable {
+    case ascending, descending
+}
+
 /// One piece of conversion result.
 struct ConversionFailure: Equatable, Sendable {
     var url: URL
@@ -39,6 +59,32 @@ final class AppState {
     /// Everything the user dropped; entries are derived from these via FileCollector.
     private(set) var roots: [URL] = []
     private(set) var entries: [FileEntry] = []
+    /// Column the file list is currently sorted by, or nil when unsorted.
+    var sortColumn: SortColumn? = .file
+    /// Direction of the active sort column.
+    var sortOrder: SortOrder = .ascending
+
+    /// Entries sorted by the active sort column and order (for the file table).
+    var sortedEntries: [FileEntry] {
+        entries.sorted { lhs, rhs in
+            let result: ComparisonResult
+            switch sortColumn ?? .file {
+            case .file:
+                result = lhs.url.lastPathComponent.localizedStandardCompare(rhs.url.lastPathComponent)
+            case .encoding:
+                result = encodingLabel(for: lhs).localizedStandardCompare(encodingLabel(for: rhs))
+            case .target:
+                result = targetLabel(for: lhs).localizedStandardCompare(targetLabel(for: rhs))
+            case .status:
+                result = statusText(for: lhs).localizedStandardCompare(statusText(for: rhs))
+            case .size:
+                let left = lhs.plan?.size ?? 0
+                let right = rhs.plan?.size ?? 0
+                result = left == right ? .orderedSame : (left < right ? .orderedAscending : .orderedDescending)
+            }
+            return sortOrder == .ascending ? result == .orderedAscending : result == .orderedDescending
+        }
+    }
     /// URL of the file whose preview is shown, or nil when nothing is selected.
     var selectedURL: URL?
     /// The preview currently shown in the preview pane.
@@ -136,20 +182,45 @@ final class AppState {
         reanalyzeAll()
     }
 
-func toggleSubfolders() {
-    settings.includeSubfolders.toggle()
-}
-
-/// Remove one file from the list (and its per-file override).
-func remove(_ entry: FileEntry) {
-    roots.removeAll { $0 == entry.url }
-    entries.removeAll { $0.url == entry.url }
-    overrides.removeValue(forKey: entry.url)
-    if selectedURL == entry.url {
-        selectedURL = nil
-        preview = nil
+    func toggleSubfolders() {
+        settings.includeSubfolders.toggle()
     }
-}
+
+    /// Remove one file from the list (and its per-file override).
+    func remove(_ entry: FileEntry) {
+        roots.removeAll { $0 == entry.url }
+        entries.removeAll { $0.url == entry.url }
+        overrides.removeValue(forKey: entry.url)
+        if selectedURL == entry.url {
+            selectedURL = nil
+            preview = nil
+        }
+    }
+
+    /// Cycle the sort state for a column header click.
+    func toggleSort(on column: SortColumn) {
+        if sortColumn == column {
+            sortOrder = sortOrder == .ascending ? .descending : .ascending
+        } else {
+            sortColumn = column
+            sortOrder = .ascending
+        }
+    }
+
+    /// Sort key matching the Encoding column text.
+    private func encodingLabel(for entry: FileEntry) -> String {
+        if let source = entry.sourceOverride { return source.displayName + " 􀉩" }
+        if let detection = entry.plan?.detection { return detection.label }
+        return "—"
+    }
+
+    /// Sort key matching the Target column text.
+    private func targetLabel(for entry: FileEntry) -> String {
+        guard let plan = entry.plan,
+              plan.status == .ready || plan.status == .noChangeNeeded
+        else { return "—" }
+        return settings.target.displayName
+    }
 
     // MARK: - Analysis
 

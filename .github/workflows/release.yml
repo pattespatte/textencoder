@@ -26,12 +26,14 @@ jobs:
           xcodebuild -version
 
       # Resources/AppIcon.icns is gitignored (binary assets stay out of the repo),
-      # so it must be regenerated on a fresh clone. make-icon.swift is a bash
-      # wrapper that runs an embedded Swift program; it needs Swift + AppKit
-      # (+ iconutil), while make-icon-from-svg.sh would additionally require
-      # rsvg-convert, which GitHub runners do not have installed.
+      # so it must be regenerated on a fresh clone. make-icon-from-svg.sh renders
+      # Resources/AppIcon.svg with rsvg-convert (librsvg via Homebrew on GitHub
+      # runners) and packs the iconset with iconutil.
+      - name: Install librsvg
+        run: brew install librsvg
+
       - name: Regenerate app icon
-        run: scripts/make-icon.swift
+        run: scripts/make-icon-from-svg.sh
 
       - name: Build release app bundle
         run: ./scripts/build.sh
