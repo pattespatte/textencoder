@@ -14,19 +14,17 @@ cat > /tmp/draw-icon.swift <<'SWIFT'
 import AppKit
 
 let base: CGFloat = 1024
-let colors: [NSColor] = [
-    NSColor(red: 0.06, green: 0.44, blue: 0.86, alpha: 1),
-    NSColor(red: 0.10, green: 0.55, blue: 1.0, alpha: 1),
-]
+// Flat background color: gradients make every PNG large, which bloats AppIcon.icns.
+let background = NSColor(red: 0.08, green: 0.50, blue: 1.0, alpha: 1)
 
 func draw(_ side: CGFloat) -> NSImage {
     let image = NSImage(size: NSSize(width: side, height: side))
     image.lockFocus()
     let rect = NSRect(x: 0, y: 0, width: side, height: side)
-    // Rounded app icon background.
+    // Rounded app icon background — flat fill so each PNG compresses tightly.
     let path = NSBezierPath(roundedRect: rect, xRadius: side * 0.20, yRadius: side * 0.20)
-    let gradient = NSGradient(colors: colors)!
-    gradient.draw(in: path, angle: 135)
+    background.setFill()
+    path.fill()
 
     // Folded document corner (top right).
     let fold = side * 0.22

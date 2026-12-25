@@ -17,6 +17,8 @@ app=dist/TextEncoder.app
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 
 cp .build/release/TextEncoder "$app/Contents/MacOS/TextEncoder"
+# Drop the symbol table before signing; roughly halves the executable size.
+strip "$app/Contents/MacOS/TextEncoder"
 cp Resources/Info.plist "$app/Contents/Info.plist"
 
 # Generate the app icon if it was not committed (binary assets stay out of the repo).
