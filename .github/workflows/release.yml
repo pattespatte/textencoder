@@ -42,8 +42,8 @@ jobs:
         run: |
           version=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Resources/Info.plist)
           asset="TextEncoder-${version}-macos.zip"
-          rm -f "../$asset"
-          ditto -c -k --keepParent dist/TextEncoder.app "../$asset"
+          rm -f "$asset"
+          ditto -c -k --keepParent dist/TextEncoder.app "$asset"
           echo "asset=${asset}" >> "$GITHUB_OUTPUT"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
