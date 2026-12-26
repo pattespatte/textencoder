@@ -13,6 +13,8 @@ struct TextEncoderApp: App {
                 .frame(minWidth: 880, minHeight: 560)
         }
         .commands {
+            AboutCommands()
+
             CommandGroup(replacing: .newItem) {
                 Button("Open Files…") {
                     AppState.shared.openPanel()
@@ -24,6 +26,26 @@ struct TextEncoderApp: App {
                 }
                 .keyboardShortcut(.delete, modifiers: .command)
                 .disabled(AppState.shared.entries.isEmpty)
+            }
+        }
+
+        Window("About TextEncoder", id: "about") {
+            AboutView()
+        }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
+    }
+}
+
+/// Replaces the standard About panel with the custom one, so the source link can be clickable.
+struct AboutCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(replacing: .appInfo) {
+            Button("About TextEncoder") {
+                openWindow(id: "about")
+                NSApp.activate(ignoringOtherApps: true)
             }
         }
     }
