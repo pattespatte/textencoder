@@ -59,11 +59,19 @@ jobs:
           is written until you press Convert.
 
           ## Installing
+          Easiest is Homebrew:
+
+          ```
+          brew tap pattespatte/tap
+          brew install --cask textencoder
+          ```
+
+          Homebrew installs casks without the macOS quarantine flag, so there is no Gatekeeper prompt.
+
+          Or install manually:
           1. Download **TextEncoder-${{ steps.package.outputs.version }}-macos.zip** from this release.
           2. Unzip and drag **TextEncoder.app** into `/Applications`.
-          3. First launch: the app is ad-hoc signed (not notarised), so macOS blocks
-             it once. Right-click TextEncoder.app → **Open**, then click Open in the
-             dialog. After that it launches normally like any other app.
+          3. First launch: the app is ad-hoc signed (not notarised), so macOS blocks it once. Right-click TextEncoder.app → **Open**, then click Open in the dialog. On macOS Sequoia and Tahoe that may not get past the warning on the first try; in that case open **System Settings → Privacy & Security**, scroll down to the message about TextEncoder being blocked, and click **Open Anyway**, or clear the quarantine flag in Terminal with `xattr -cr /Applications/TextEncoder.app`. After that it launches normally like any other app.
 
           ## Requirements
           macOS 14 or later. Built from tag ${{ steps.package.outputs.version }}.

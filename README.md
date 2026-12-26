@@ -37,11 +37,22 @@ swift test             # run the unit tests
 
 The app bundle opens in Xcode as a Swift package (`File → Open` → `Package.swift`).
 
+## Installing with Homebrew
+
+If you use [Homebrew](https://brew.sh), install from the maintainer's tap:
+
+```
+brew tap pattespatte/tap
+brew install --cask textencoder
+```
+
+Updates arrive with `brew upgrade --cask textencoder`. The cask is bumped by hand after each release (see `scripts/update-tap.sh` in this repository), so it can lag slightly behind the newest GitHub release. Homebrew installs casks without the macOS quarantine flag, so there is no Gatekeeper prompt on first launch.
+
 ## Installing from GitHub Releases (no build needed)
 
 Download the latest `TextEncoder-<version>-macos.zip` from [GitHub Releases](https://github.com/pattespatte/textencoder/releases), unzip it, and drag `TextEncoder.app` into `/Applications`. Then drop files or folders onto its window or its Dock icon, or use "Open With… → TextEncoder" in Finder.
 
-The app is ad-hoc signed and not notarised (notarisation requires an Apple Developer Program membership and is intentionally out of scope for now), so macOS will show a Gatekeeper warning the first time you open a downloaded copy: right-click TextEncoder.app, choose **Open**, then click Open in the dialog. After that it launches normally like any other app.
+The app is ad-hoc signed and not notarised (notarisation requires an Apple Developer Program membership and is intentionally out of scope for now), so macOS will show a Gatekeeper warning the first time you open a downloaded copy: right-click TextEncoder.app, choose **Open**, then click Open in the dialog. On macOS Sequoia and Tahoe the right-click → **Open** route may not get past the warning on the first try; in that case open **System Settings → Privacy & Security**, scroll down to the message about TextEncoder being blocked, and click **Open Anyway**, or clear the quarantine flag in Terminal with `xattr -cr /Applications/TextEncoder.app`. After that it launches normally like any other app. These steps only apply to copies downloaded by hand — installing with Homebrew leaves the quarantine flag off.
 
 Requires macOS 14 or later.
 
