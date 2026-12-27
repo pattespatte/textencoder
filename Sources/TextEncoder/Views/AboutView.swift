@@ -21,12 +21,9 @@ struct AboutView: View {
                     .foregroundStyle(.secondary)
             }
 
-            HStack(spacing: 4) {
-                Text("Source:")
-                    .foregroundStyle(.secondary)
-                Link(Self.sourceURL.absoluteString, destination: Self.sourceURL)
-            }
-            .font(.callout)
+            Link("Source on GitHub", destination: Self.sourceURL)
+                .underline()
+                .font(.callout)
         }
         .padding(28)
         .fixedSize()
